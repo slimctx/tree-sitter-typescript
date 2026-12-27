@@ -849,3 +849,117 @@ a ? function(){ return true } : b;
           (return_statement
             (true))))
       (identifier))))
+
+==================================
+Names that start like an operator, on a new line
+==================================
+
+a
+in_x = 1
+a
+in2()
+a
+in$ = 1
+a
+início = 1
+a
+instanceof_x()
+a
+instanceof2()
+interface A {
+  b: B
+  in_c: C
+}
+
+---
+
+(program
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments)))
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments)))
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments)))
+  (interface_declaration
+    (type_identifier)
+    (interface_body
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (type_identifier)))
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (type_identifier))))))
+
+==================================
+Operators spelled like a name, on a new line
+==================================
+
+a
+in b;
+a
+instanceof B;
+a
+in(b);
+a
+instanceof(B);
+a
+in[b];
+
+---
+
+(program
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (parenthesized_expression
+        (identifier))))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (parenthesized_expression
+        (identifier))))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (array
+        (identifier)))))
