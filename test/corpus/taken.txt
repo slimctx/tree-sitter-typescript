@@ -26,17 +26,17 @@ const d = f<typeof import('m')>;
   (lexical_declaration
     (variable_declarator
       (identifier)
-      (call_expression
-        (await_expression
-          (identifier))
-        (type_arguments
-          (type_query
-            (call_expression
-              (import)
-              (arguments
-                (string
-                  (string_fragment))))))
-        (arguments))))
+      (await_expression
+        (call_expression
+          (identifier)
+          (type_arguments
+            (type_query
+              (call_expression
+                (import)
+                (arguments
+                  (string
+                    (string_fragment))))))
+          (arguments)))))
   (lexical_declaration
     (variable_declarator
       (identifier)

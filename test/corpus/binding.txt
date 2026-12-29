@@ -1,0 +1,108 @@
+========================================
+Await and not take a whole call with type arguments
+========================================
+
+await a.b<T>(c);
+!a.b<T>(c);
+
+---
+
+(program
+  (expression_statement
+    (await_expression
+      (call_expression
+        (member_expression
+          (identifier)
+          (property_identifier))
+        (type_arguments
+          (type_identifier))
+        (arguments
+          (identifier)))))
+  (expression_statement
+    (unary_expression
+      (call_expression
+        (member_expression
+          (identifier)
+          (property_identifier))
+        (type_arguments
+          (type_identifier))
+        (arguments
+          (identifier))))))
+
+========================================
+A non-null assertion belongs to its operand
+========================================
+
+a + b!.c;
+a || b!;
+-a.b!;
+
+---
+
+(program
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (member_expression
+        (non_null_expression
+          (identifier))
+        (property_identifier))))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (non_null_expression
+        (identifier))))
+  (expression_statement
+    (unary_expression
+      (non_null_expression
+        (member_expression
+          (identifier)
+          (property_identifier))))))
+
+========================================
+As takes what is awaited and a whole qualified name
+========================================
+
+await a.b() as T;
+'x' as a.b.C;
+
+---
+
+(program
+  (expression_statement
+    (as_expression
+      (await_expression
+        (call_expression
+          (member_expression
+            (identifier)
+            (property_identifier))
+          (arguments)))
+      (type_identifier)))
+  (expression_statement
+    (as_expression
+      (string
+        (string_fragment))
+      (nested_type_identifier
+        (nested_identifier
+          (identifier)
+          (property_identifier))
+        (type_identifier)))))
+
+========================================
+A mapped type over a name that is a word of the language
+========================================
+
+type A = { [type in B]: C };
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (type_identifier))
+        (type_annotation
+          (type_identifier))))))

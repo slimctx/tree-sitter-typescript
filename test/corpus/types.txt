@@ -1180,7 +1180,7 @@ let score: (string: string, query: string) => number
 Non-null assertion operator
 =======================================
 
-const repository = foo++!
+const repository = foo!
 
 ---
 
@@ -1189,8 +1189,7 @@ const repository = foo++!
     (variable_declarator
       (identifier)
       (non_null_expression
-        (update_expression
-          (identifier))))))
+        (identifier)))))
 
 =======================================
 Type query and index type query types

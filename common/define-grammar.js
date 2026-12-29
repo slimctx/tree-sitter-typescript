@@ -19,14 +19,12 @@ module.exports = function defineGrammar(dialect) {
         'call',
         'instantiation',
         'unary',
+        'unary_void',
         'binary',
-        $.await_expression,
         $.arrow_function,
       ],
-      [
-        'extends',
-        'instantiation',
-      ],
+      ['new', $.call_expression, 'instantiation'],
+      [$._typed_template_call, 'instantiation'],
       [
         $.readonly_type,
         $.intersection_type,
@@ -69,7 +67,6 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
-      [$.expression, $._typed_template_call],
       // Both pairs moved here from `precedences`, where they ranked the two rules
       // statically. `call_expression` takes `import` as a `function` directly
       // (`choice($.expression, $.import)`), so with `import` -- and only with
@@ -92,10 +89,8 @@ module.exports = function defineGrammar(dialect) {
       [$.call_expression, $._type_query_call_expression],
       [$.call_expression, $._type_query_call_expression_in_type_annotation],
 
-      [$.call_expression, $.instantiation_expression, $.binary_expression],
-      [$.call_expression, $.instantiation_expression, $.binary_expression, $.unary_expression],
-      [$.call_expression, $.instantiation_expression, $.binary_expression, $.update_expression],
-      [$.call_expression, $.instantiation_expression, $.binary_expression, $.await_expression],
+      // `f<` opens type arguments or is a comparison: both are read until one fails.
+      [$.expression, $.call_expression, $._typed_template_call, $.instantiation_expression],
 
       // This appears to be necessary to parse a parenthesized class expression
       [$.class],
@@ -151,6 +146,7 @@ module.exports = function defineGrammar(dialect) {
       .concat([
         $._type_identifier,
         $._jsx_start_opening_element,
+        $._left_hand_side,
       ]),
 
     rules: {
@@ -205,10 +201,15 @@ module.exports = function defineGrammar(dialect) {
 
       call_expression: $ => choice(
         prec.dynamic(2, prec('call', seq(
-          field('function', choice($.expression, $.import)),
-          field('type_arguments', optional($.type_arguments)),
+          field('function', choice($._left_hand_side, $.import)),
           field('arguments', $.arguments),
         ))),
+        // No static precedence: it would settle `a < b` for the type arguments.
+        prec.dynamic(2, seq(
+          field('function', choice($._left_hand_side, $.import)),
+          field('type_arguments', $.type_arguments),
+          field('arguments', $.arguments),
+        )),
         prec('template_call', seq(
           field('function', choice($.primary_expression, $.new_expression)),
           field('arguments', $.template_string),
@@ -222,6 +223,26 @@ module.exports = function defineGrammar(dialect) {
         )),
       ),
 
+      // What may stand before `(`, `.`, `[`, `!` and `<T>`. With any expression there,
+      // `await f<T>()` was read as `(await f)<T>()`, `a + b.c!.d` as `(a + b.c!).d`
+      // and `x as a.b.C` as `(x as a.b).C`.
+      _left_hand_side: $ => choice($.primary_expression, $.new_expression),
+
+      member_expression: $ => prec('member', seq(
+        field('object', choice($._left_hand_side, $.import)),
+        choice('.', field('optional_chain', $.optional_chain)),
+        field('property', choice(
+          $.private_property_identifier,
+          alias($.identifier, $.property_identifier),
+        )),
+      )),
+
+      subscript_expression: $ => prec.right('member', seq(
+        field('object', $._left_hand_side),
+        optional(field('optional_chain', $.optional_chain)),
+        '[', field('index', $._expressions), ']',
+      )),
+
       // A tagged template with type arguments, `sql<{ a: string }>`x``. The callee
       // is a primary_expression, as for the template above, so a prefix, binary or
       // update operator in front binds to the whole tagged template, as in tsc
@@ -231,7 +252,7 @@ module.exports = function defineGrammar(dialect) {
       // the comparison `(a < b) > template`, and a plain call outranks the
       // template reading so `c ? f<R<S>>(d) : e` still reads as a call.
       _typed_template_call: $ => prec.dynamic(1, seq(
-        field('function', choice($.primary_expression, $.new_expression)),
+        field('function', $._left_hand_side),
         field('type_arguments', $.type_arguments),
         field('arguments', $.template_string),
       )),
@@ -423,8 +444,8 @@ module.exports = function defineGrammar(dialect) {
         seq('export', 'as', 'namespace', $.identifier, $._semicolon),
       ),
 
-      non_null_expression: $ => prec.left('unary', seq(
-        $.expression, '!',
+      non_null_expression: $ => prec.left('member', seq(
+        $._left_hand_side, '!',
       )),
 
       variable_declarator: $ => choice(
@@ -581,10 +602,11 @@ module.exports = function defineGrammar(dialect) {
         $.type,
       )),
 
-      instantiation_expression: $ => prec('instantiation', seq(
-        $.expression,
+      // Below the type arguments of an `extends`, which stand beside its value.
+      instantiation_expression: $ => prec.dynamic(-1, prec('instantiation', seq(
+        $._left_hand_side,
         field('type_arguments', $.type_arguments),
-      )),
+      ))),
 
       class_heritage: $ => choice(
         seq($.extends_clause, optional($.implements_clause)),
@@ -605,10 +627,10 @@ module.exports = function defineGrammar(dialect) {
         commaSep1($._extends_clause_single),
       ),
 
-      _extends_clause_single: $ => prec('extends', seq(
+      _extends_clause_single: $ => seq(
         field('value', $.expression),
         field('type_arguments', optional($.type_arguments)),
-      )),
+      ),
 
       implements_clause: $ => seq(
         'implements',
@@ -1028,7 +1050,10 @@ module.exports = function defineGrammar(dialect) {
       ),
 
       mapped_type_clause: $ => seq(
-        field('name', $._type_identifier),
+        field('name', choice(
+          $._type_identifier,
+          alias($._reserved_identifier, $.type_identifier),
+        )),
         'in',
         field('type', $.type),
         optional(seq('as', field('alias', $.type))),
