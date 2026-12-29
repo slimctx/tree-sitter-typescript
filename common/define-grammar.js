@@ -440,6 +440,15 @@ module.exports = function defineGrammar(dialect) {
           $._from_clause,
           $._semicolon,
         ),
+        // `export { a } from './b.json' with { type: 'json' }`, as an import has it.
+        seq(
+          'export',
+          optional('type'),
+          choice('*', $.namespace_export, $.export_clause),
+          $._from_clause,
+          $.import_attribute,
+          $._semicolon,
+        ),
         seq('export', '=', $.expression, $._semicolon),
         seq('export', 'as', 'namespace', $.identifier, $._semicolon),
       ),

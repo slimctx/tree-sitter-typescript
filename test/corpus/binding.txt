@@ -89,6 +89,38 @@ await a.b() as T;
         (type_identifier)))))
 
 ========================================
+Attributes of an export from another module
+========================================
+
+export * from './a' with { b: 'c' };
+export type { D } from './e' with { f: 'g' };
+
+---
+
+(program
+  (export_statement
+    (string
+      (string_fragment))
+    (import_attribute
+      (object
+        (pair
+          (property_identifier)
+          (string
+            (string_fragment))))))
+  (export_statement
+    (export_clause
+      (export_specifier
+        (identifier)))
+    (string
+      (string_fragment))
+    (import_attribute
+      (object
+        (pair
+          (property_identifier)
+          (string
+            (string_fragment)))))))
+
+========================================
 A mapped type over a name that is a word of the language
 ========================================
 
