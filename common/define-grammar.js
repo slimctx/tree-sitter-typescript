@@ -841,13 +841,15 @@ module.exports = function defineGrammar(dialect) {
         )),
         optional($.type_arguments),
       ),
-      _type_query_call_expression_in_type_annotation: $ => seq(
+      // As a call has: in `f<import('m').T>(a)` it is one in either reading, and the
+      // call of `f` is to outweigh the comparison.
+      _type_query_call_expression_in_type_annotation: $ => prec.dynamic(2, seq(
         field('function', choice(
           $.import,
           alias($._type_query_member_expression_in_type_annotation, $.member_expression),
         )),
         field('arguments', $.arguments),
-      ),
+      )),
 
       asserts: $ => seq(
         'asserts',
@@ -1016,7 +1018,8 @@ module.exports = function defineGrammar(dialect) {
         optional('?.'),
         '[', field('index', choice($.predefined_type, $.string, $.number)), ']',
       ),
-      _type_query_call_expression: $ => seq(
+      // The same weight, for `f<typeof import('m')>(a)`.
+      _type_query_call_expression: $ => prec.dynamic(2, seq(
         field('function', choice(
           $.import,
           $.identifier,
@@ -1024,7 +1027,7 @@ module.exports = function defineGrammar(dialect) {
           alias($._type_query_subscript_expression, $.subscript_expression),
         )),
         field('arguments', $.arguments),
-      ),
+      )),
       _type_query_instantiation_expression: $ => seq(
         field('function', choice(
           $.import,

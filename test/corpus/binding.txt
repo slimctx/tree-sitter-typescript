@@ -121,6 +121,47 @@ export type { D } from './e' with { f: 'g' };
             (string_fragment)))))))
 
 ========================================
+A call with arguments and the type of a module
+========================================
+
+const a = f<typeof import('m')>('m');
+const b = f<import('m').T>(x);
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (type_query
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))))
+        (arguments
+          (string
+            (string_fragment))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (member_expression
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))
+            (property_identifier)))
+        (arguments
+          (identifier))))))
+
+========================================
 A mapped type over a name that is a word of the language
 ========================================
 
