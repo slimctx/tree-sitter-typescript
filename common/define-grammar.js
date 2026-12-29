@@ -524,10 +524,22 @@ module.exports = function defineGrammar(dialect) {
         ),
       ),
 
+      // `@board().pin` and `@board().pin()`: a call may stand before a member and before another call.
+      decorator_member_expression: $ => prec('member', seq(
+        field('object', choice(
+          $.identifier,
+          alias($.decorator_member_expression, $.member_expression),
+          alias($.decorator_call_expression, $.call_expression),
+        )),
+        '.',
+        field('property', alias($.identifier, $.property_identifier)),
+      )),
+
       decorator_call_expression: $ => prec('call', seq(
         field('function', choice(
           $.identifier,
           alias($.decorator_member_expression, $.member_expression),
+          alias($.decorator_call_expression, $.call_expression),
         )),
         optional(field('type_arguments', $.type_arguments)),
         field('arguments', $.arguments),

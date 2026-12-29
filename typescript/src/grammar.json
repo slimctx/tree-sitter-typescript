@@ -6666,6 +6666,15 @@
                   },
                   "named": true,
                   "value": "member_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "decorator_call_expression"
+                  },
+                  "named": true,
+                  "value": "call_expression"
                 }
               ]
             }
@@ -6714,6 +6723,15 @@
                   },
                   "named": true,
                   "value": "member_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "decorator_call_expression"
+                  },
+                  "named": true,
+                  "value": "call_expression"
                 }
               ]
             }

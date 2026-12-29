@@ -301,6 +301,40 @@ class A { @(rules.text().max(3)) name: string; }
           (predefined_type))))))
 
 =====================
+A decorator that is a member of what a call gives
+=====================
+
+class A { @board().pin @board(1)().pin() b() {} }
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (decorator
+        (member_expression
+          (call_expression
+            (identifier)
+            (arguments))
+          (property_identifier)))
+      (decorator
+        (call_expression
+          (member_expression
+            (call_expression
+              (call_expression
+                (identifier)
+                (arguments
+                  (number)))
+              (arguments))
+            (property_identifier))
+          (arguments)))
+      (method_definition
+        (property_identifier)
+        (formal_parameters)
+        (statement_block)))))
+
+=====================
 Abstract override of a field
 =====================
 
