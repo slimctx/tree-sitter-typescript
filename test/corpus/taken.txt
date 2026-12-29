@@ -1,0 +1,353 @@
+========================================
+Typeof import as the first type argument
+========================================
+
+const a = f<typeof import('m')>();
+const b = await f<typeof import('m')>();
+const c = f<typeof import('m'), Foo>();
+const d = f<typeof import('m')>;
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (type_query
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))))
+        (arguments))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (await_expression
+          (identifier))
+        (type_arguments
+          (type_query
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))))
+        (arguments))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (type_query
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment)))))
+          (type_identifier))
+        (arguments))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (instantiation_expression
+        (identifier)
+        (type_arguments
+          (type_query
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))))))))
+
+============================================
+Bare import as the first type argument
+============================================
+
+const a = f<import('m')>();
+const b = f<import('m').X>();
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (call_expression
+            (import)
+            (arguments
+              (string
+                (string_fragment)))))
+        (arguments))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (member_expression
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))
+            (property_identifier)))
+        (arguments)))))
+
+=======================================
+Import types as array elements and operands
+=======================================
+
+const a: import('m').T[] = [];
+let b: keyof import('m').T;
+type C = import('m').T | import('n').U[];
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (array_type
+          (member_expression
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))
+            (property_identifier))))
+      (array)))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (index_type_query
+          (member_expression
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))
+            (property_identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (union_type
+      (member_expression
+        (call_expression
+          (import)
+          (arguments
+            (string
+              (string_fragment))))
+        (property_identifier))
+      (array_type
+        (member_expression
+          (call_expression
+            (import)
+            (arguments
+              (string
+                (string_fragment))))
+          (property_identifier))))))
+
+=========================
+Import type with type arguments
+=========================
+
+type Foo = import('foo').Foo<F>;
+
+const foo: import('bar').Bar<string> = 'baz';
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (member_expression
+      (call_expression
+        (import)
+        (arguments
+          (string
+            (string_fragment))))
+      (property_identifier)
+      (type_arguments
+        (type_identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (member_expression
+          (call_expression
+            (import)
+            (arguments
+              (string
+                (string_fragment))))
+          (property_identifier)
+          (type_arguments
+            (predefined_type))))
+      (string
+        (string_fragment)))))
+
+=========================================
+Auto-accessor modifier composed with others
+=========================================
+
+class A { accessor a = 1; }
+class C { static accessor c = 1; }
+class F extends G { override accessor f = 1; }
+abstract class H { abstract accessor h: number; }
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (property_identifier)
+        (number))))
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (property_identifier)
+        (number))))
+  (class_declaration
+    (type_identifier)
+    (class_heritage
+      (extends_clause
+        (identifier)))
+    (class_body
+      (public_field_definition
+        (override_modifier)
+        (property_identifier)
+        (number))))
+  (abstract_class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (property_identifier)
+        (type_annotation
+          (predefined_type))))))
+
+=========================================
+Class member named accessor
+=========================================
+
+class A { accessor() { return 1; } }
+class B { accessor; }
+class F { get accessor() { return 1; } }
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (method_definition
+        (property_identifier)
+        (formal_parameters)
+        (statement_block
+          (return_statement
+            (number))))))
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (property_identifier))))
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (method_definition
+        (property_identifier)
+        (formal_parameters)
+        (statement_block
+          (return_statement
+            (number)))))))
+
+=====================
+Any expression in the parentheses of a decorator
+=====================
+
+class A { @(rules.text().max(3)) name: string; }
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (decorator
+          (parenthesized_expression
+            (call_expression
+              (member_expression
+                (call_expression
+                  (member_expression
+                    (identifier)
+                    (property_identifier))
+                  (arguments))
+                (property_identifier))
+              (arguments
+                (number)))))
+        (property_identifier)
+        (type_annotation
+          (predefined_type))))))
+
+=====================
+Abstract override of a field
+=====================
+
+abstract class A extends B { protected abstract override readonly name: string; }
+
+---
+
+(program
+  (abstract_class_declaration
+    (type_identifier)
+    (class_heritage
+      (extends_clause
+        (identifier)))
+    (class_body
+      (public_field_definition
+        (accessibility_modifier)
+        (override_modifier)
+        (property_identifier)
+        (type_annotation
+          (predefined_type))))))
+
+=====================
+Variance annotations
+=====================
+
+interface I1<out A> {}
+interface I3<in out C, in B extends D> {}
+
+---
+
+(program
+  (interface_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (variance)
+        (type_identifier)))
+    (interface_body))
+  (interface_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (variance)
+        (type_identifier))
+      (type_parameter
+        (variance)
+        (type_identifier)
+        (constraint
+          (type_identifier))))
+    (interface_body)))

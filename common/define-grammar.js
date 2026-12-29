@@ -162,7 +162,7 @@ module.exports = function defineGrammar(dialect) {
         )),
         choice(
           seq(optional('static'), optional($.override_modifier), optional('readonly')),
-          seq(optional('abstract'), optional('readonly')),
+          seq(optional('abstract'), optional($.override_modifier), optional('readonly')),
           seq(optional('readonly'), optional('abstract')),
         ),
         // `accessor` is a modifier that COMPOSES with the ones above, not a fourth
@@ -503,15 +503,8 @@ module.exports = function defineGrammar(dialect) {
         field('arguments', $.arguments),
       )),
 
-      decorator_parenthesized_expression: $ => seq(
-        '(',
-        choice(
-          $.identifier,
-          alias($.decorator_member_expression, $.member_expression),
-          alias($.decorator_call_expression, $.call_expression),
-        ),
-        ')',
-      ),
+      // In parentheses any expression may stand: `@(rules.text().max(3))`.
+      decorator_parenthesized_expression: $ => seq('(', $.expression, ')'),
 
       class_body: $ => seq(
         '{',

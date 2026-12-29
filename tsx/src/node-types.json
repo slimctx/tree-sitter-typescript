@@ -499,7 +499,7 @@
       },
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_identifier",
@@ -1997,6 +1997,10 @@
         "required": false,
         "types": [
           {
+            "type": "abstract_class_declaration",
+            "named": true
+          },
+          {
             "type": "expression",
             "named": true
           }
@@ -3006,7 +3010,15 @@
       "required": true,
       "types": [
         {
+          "type": "infer_type",
+          "named": true
+        },
+        {
           "type": "primary_type",
+          "named": true
+        },
+        {
+          "type": "readonly_type",
           "named": true
         }
       ]
@@ -3642,6 +3654,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "type_arguments",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -4381,19 +4403,7 @@
       "required": true,
       "types": [
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "member_expression",
           "named": true
         },
         {
@@ -4855,6 +4865,11 @@
     }
   },
   {
+    "type": "string_fragment",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "subscript_expression",
     "named": true,
     "fields": {
@@ -5005,6 +5020,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "escape_sequence",
+          "named": true
+        },
         {
           "type": "string_fragment",
           "named": true
@@ -5299,6 +5318,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "variance",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5553,6 +5582,11 @@
         ]
       }
     }
+  },
+  {
+    "type": "variance",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "while_statement",
@@ -5915,7 +5949,8 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "const",
@@ -6003,7 +6038,8 @@
   },
   {
     "type": "html_comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "if",
@@ -6075,11 +6111,11 @@
   },
   {
     "type": "number",
-    "named": true
+    "named": false
   },
   {
     "type": "number",
-    "named": false
+    "named": true
   },
   {
     "type": "object",
@@ -6087,6 +6123,10 @@
   },
   {
     "type": "of",
+    "named": false
+  },
+  {
+    "type": "out",
     "named": false
   },
   {
@@ -6162,10 +6202,6 @@
     "named": false
   },
   {
-    "type": "string_fragment",
-    "named": true
-  },
-  {
     "type": "super",
     "named": true
   },
@@ -6216,6 +6252,10 @@
   {
     "type": "undefined",
     "named": true
+  },
+  {
+    "type": "unique",
+    "named": false
   },
   {
     "type": "unique symbol",
