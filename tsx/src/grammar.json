@@ -3316,7 +3316,7 @@
         "value": 1,
         "content": {
           "type": "PATTERN",
-          "value": "([^\"&]|&[^#A-Za-z])+"
+          "value": "([^\"&]|&[^#A-Za-z\"])+"
         }
       }
     },
@@ -3327,7 +3327,7 @@
         "value": 1,
         "content": {
           "type": "PATTERN",
-          "value": "([^'&]|&[^#A-Za-z])+"
+          "value": "([^'&]|&[^#A-Za-z'])+"
         }
       }
     },

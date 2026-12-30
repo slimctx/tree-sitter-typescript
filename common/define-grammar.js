@@ -363,6 +363,10 @@ module.exports = function defineGrammar(dialect) {
 
       _jsx_string_ampersand: _ => token.immediate(prec(-1, '&')),
 
+      // The quote behind an `&` ends the string: `alt="&"`.
+      unescaped_double_jsx_string_fragment: _ => token.immediate(prec(1, /([^"&]|&[^#A-Za-z"])+/)),
+      unescaped_single_jsx_string_fragment: _ => token.immediate(prec(1, /([^'&]|&[^#A-Za-z'])+/)),
+
       export_specifier: (_, previous) => seq(
         optional(choice('type', 'typeof')),
         previous,
