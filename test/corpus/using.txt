@@ -1,0 +1,145 @@
+==================================
+A name called using
+==================================
+
+using = 2;
+using.has(1);
+!using.has(1) ? 1 : 2;
+using(berth);
+using[0] = 1;
+tie(using, ...using(berth));
+if (using) {}
+for (const using of lines) { tie(using); }
+const moor = (using: IBerth): number => using;
+const { using: b = 1 } = berth;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (number)))
+  (expression_statement
+    (call_expression
+      (member_expression
+        (identifier)
+        (property_identifier))
+      (arguments
+        (number))))
+  (expression_statement
+    (ternary_expression
+      (unary_expression
+        (call_expression
+          (member_expression
+            (identifier)
+            (property_identifier))
+          (arguments
+            (number))))
+      (number)
+      (number)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (identifier))))
+  (expression_statement
+    (assignment_expression
+      (subscript_expression
+        (identifier)
+        (number))
+      (number)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (identifier)
+        (spread_element
+          (call_expression
+            (identifier)
+            (arguments
+              (identifier)))))))
+  (if_statement
+    (parenthesized_expression
+      (identifier))
+    (statement_block))
+  (for_in_statement
+    (identifier)
+    (identifier)
+    (statement_block
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (identifier))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (type_annotation
+              (type_identifier))))
+        (type_annotation
+          (predefined_type))
+        (identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (object_pattern
+        (pair_pattern
+          (property_identifier)
+          (assignment_pattern
+            (identifier)
+            (number))))
+      (identifier))))
+
+==================================
+A declaration with using
+==================================
+
+using rope = open();
+await using rope = open();
+using type = open();
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (call_expression
+        (identifier)
+        (arguments))))
+  (expression_statement
+    (await_expression
+      (assignment_expression
+        (identifier)
+        (call_expression
+          (identifier)
+          (arguments)))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (call_expression
+        (identifier)
+        (arguments)))))
+
+==================================
+A name called using, before a statement on the next line
+==================================
+
+using
+rope = open();
+
+---
+
+(program
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (call_expression
+        (identifier)
+        (arguments)))))

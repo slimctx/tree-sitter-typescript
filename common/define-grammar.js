@@ -264,9 +264,16 @@ module.exports = function defineGrammar(dialect) {
         field('arguments', optional($.arguments)),
       )),
 
+      // `using rope = open()` declares only a name, never a pattern or a member:
+      // before anything else `using` is a name itself, `using[0] = 1`, `using(a)`.
       assignment_expression: $ => prec.right('assign', seq(
-        optional('using'),
-        field('left', choice($.parenthesized_expression, $._lhs_expression)),
+        choice(
+          seq(
+            'using',
+            field('left', choice($.identifier, alias($._reserved_identifier, $.identifier))),
+          ),
+          field('left', choice($.parenthesized_expression, $._lhs_expression)),
+        ),
         '=',
         field('right', $.expression),
       )),
@@ -1273,6 +1280,7 @@ module.exports = function defineGrammar(dialect) {
         'readonly',
         'abstract',
         'unique',
+        'using',
         previous,
       ),
     },
